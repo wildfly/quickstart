@@ -11,7 +11,6 @@ The `servlet-security` quickstart demonstrates the use of Jakarta EE declarative
 
 :standalone-server-type: default
 :archiveType: war
-:uses-h2:
 :restoreScriptName: restore-configuration.cli
 
 == What is it?
@@ -45,7 +44,7 @@ Role: quickstarts
 ----
 User Name: guest
 Password: guestPwd1!
-Role: notauthorized
+Role: guest
 ----
 
 // Link to the quickstart source
@@ -75,7 +74,7 @@ You can configure the server by running JBoss CLI commands. For your convenience
 * xref:back_up_standalone_server_configuration[Back up the {productName} standalone server configuration] as described above.
 * xref:start_the_eap_standalone_server[Start the {productName} server with the standalone default profile] as described above.
 
-. Review the `configure-server.cli` file in the root of this quickstart directory. This script adds security domain and HTTP authentication factory to the `elytron` subsystem in the server configuration and also configures the `undertow` subsystem to use the configured HTTP authentication factory for the Web application.
+. Review the `configure-server.cli` file in the root of this quickstart directory. This script changes the server configuration, it adds a JDBC datasource to the `datasources` subsystem, a JDBC realm and security domain to the `elytron` subsystem, and configures the `undertow` subsystem to use the added security domain for the Web application.
 . Open a new terminal, navigate to the root directory of this quickstart, and run the following command, replacing `__{jbossHomeName}__` with the path to your server:
 +
 [source,subs="+quotes,attributes+",options="nowrap"]
@@ -123,7 +122,7 @@ After stopping the server, open the `__{jbossHomeName}__/standalone/configuratio
     </principal-query>
     <principal-query sql="SELECT R.NAME, 'Roles' FROM USERS_ROLES UR INNER JOIN ROLES R ON R.ID = UR.ROLE_ID INNER JOIN USERS U ON U.ID = UR.USER_ID WHERE U.USERNAME = ?" data-source="ServletSecurityDS">
         <attribute-mapping>
-            <attribute to="roles" index="1"/>
+            <attribute to="Roles" index="1"/>
         </attribute-mapping>
     </principal-query>
 </jdbc-realm>
@@ -205,7 +204,7 @@ include::../shared-doc/undeploy-the-quickstart.adoc[leveloffset=+2]
 include::../shared-doc/restore-standalone-server-configuration.adoc[leveloffset=+2]
 
 // Additional information about this script
-This script removes the `application-security-domain` configuration from the `undertow` subsystem, the `http-authentication-factory`, `security-domain`, `security-realm` and `role-decoder` configuration from the `elytron` subsystem and it also removes the datasource used for this quickstart. You should see the following result when you run the script:
+This script reverts all server configurations changes done by the `configure-server.cli`. You should see the following result when you run the script:
 
 [source,options="nowrap"]
 ----
@@ -217,8 +216,6 @@ process-state: reload-required
 include::../shared-doc/restore-standalone-server-configuration-manual.adoc[leveloffset=+3]
 
 // Build and run sections for other environments/builds
-:glowWarnsAboutUnboundDatasource:
-:datasourceJndiName: java:jboss/datasources/ServletSecurityDS
 include::../shared-doc/build-and-run-the-quickstart-with-provisioned-server.adoc[leveloffset=+1]
 include::../shared-doc/build-and-run-the-quickstart-with-openshift.adoc[leveloffset=+1]
 include::../shared-doc/build-and-run-the-quickstart-with-kubernetes.adoc[leveloffset=+1]
